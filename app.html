@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_blank">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#14365c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PBM Scan">
+<link rel="apple-touch-icon" href="img/logo.png">
+<title>PBM Networking</title>
+<style>
+:root{--navy:#14365c;--navy2:#1f4d80;--gold:#c99a2e;--bg:#f3f5f8;--line:#dfe4ea;--muted:#667085;--ok:#1a7f4b;--wa:#1fa855}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:#1d2939;font-size:16px;-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:10px 14px;display:flex;align-items:center;justify-content:space-between}
+header b{font-size:17px;letter-spacing:.2px}
+nav{display:flex;gap:6px}
+nav button{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:18px;padding:6px 12px;font-size:14px}
+nav button.on{background:#fff;color:var(--navy)}
+nav a{border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:18px;padding:6px 12px;font-size:14px;text-decoration:none}
+main{max-width:560px;margin:0 auto;padding:14px}
+h3{font-size:15px;margin:22px 0 8px;color:var(--navy)}
+.hidden{display:none!important}
+.big2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:118px;border:0;border-radius:16px;background:var(--navy);color:#fff;font-size:34px;cursor:pointer;text-align:center;padding:10px}
+.big span{font-size:15px;font-weight:600}
+.big.alt{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
+.tile b{display:block;font-size:22px;color:var(--navy)}
+.tile small{font-size:11px;color:var(--muted)}
+.list .item{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.item small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.acts{display:flex;flex-direction:column;gap:6px;flex-shrink:0}
+.empty{color:var(--muted);font-size:14px;padding:6px 2px}
+label{display:block;font-size:13px;color:#475467;margin:10px 0 0}
+input,select,textarea{width:100%;font-size:16px;padding:11px 12px;border:1px solid #cfd6df;border-radius:10px;background:#fff;margin-top:4px;font-family:inherit}
+textarea{resize:vertical}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid var(--navy);background:#fff;color:var(--navy);font-size:15px;font-weight:600;text-decoration:none;cursor:pointer;width:100%;margin-top:10px}
+.btn.primary{background:var(--navy);color:#fff}
+.btn.wa{background:var(--wa);border-color:var(--wa);color:#fff}
+.btn.ghost{border-color:#cfd6df;color:#344054}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:13px;margin:0;width:auto}
+.btn:disabled,.btn.off{opacity:.45;pointer-events:none}
+.link{background:none;border:0;color:var(--navy2);text-decoration:underline;font-size:15px;padding:12px 0;cursor:pointer}
+.banner{border-radius:10px;padding:10px 12px;font-size:14px;margin:10px 0;background:#e8f1fb;color:#1f3a5f}
+.banner.warn{background:#fff4e5;color:#7a4b00}
+.banner.ok{background:#e7f6ee;color:#14532d}
+.busy{text-align:center;padding:18px;color:var(--navy);font-weight:600}
+.busy:before{content:"";display:inline-block;width:18px;height:18px;border:3px solid #c9d4e2;border-top-color:var(--navy);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-4px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+#sPrev img{max-width:100%;border-radius:12px;margin-top:12px;border:1px solid var(--line)}
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.panel{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px 16px 28px}
+.ph{display:flex;justify-content:space-between;align-items:center}
+.x{border:0;background:#eef1f5;border-radius:50%;width:34px;height:34px;font-size:16px}
+.tabs{display:flex;gap:6px;margin-top:10px}
+.tabs button{flex:1;border:1px solid #cfd6df;background:#fff;border-radius:10px;padding:9px 4px;font-size:14px}
+.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.sub{border-top:1px solid var(--line);margin-top:16px;padding-top:6px}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px}
+.chk input{width:auto;margin:0}
+.qrbox{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center;margin-top:12px}
+.qrbox canvas{width:100%;max-width:300px;height:auto;image-rendering:pixelated}
+.qrbox small{display:block;color:var(--muted);word-break:break-all;font-size:11px;margin-top:6px}
+.fs{position:fixed;inset:0;background:#fff;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center}
+.fs canvas{width:min(86vw,72vh);height:auto;image-rendering:pixelated}
+.fs h2{margin:14px 0 2px;color:var(--navy);font-size:22px}
+.fs p{margin:2px 0;color:#475467}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#101828;color:#fff;padding:10px 16px;border-radius:22px;font-size:14px;z-index:40;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw}
+#toast.show{opacity:1}
+details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:18px}
+summary{font-weight:600;color:var(--navy);cursor:pointer}
+.lv{position:fixed;inset:0;background:#000;z-index:50}
+.lv video,.lv canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lvTop{position:absolute;top:0;left:0;right:0;padding:calc(14px + env(safe-area-inset-top,0px)) 14px 14px;text-align:center;color:#fff;font-weight:600;font-size:16px;background:linear-gradient(rgba(0,0,0,.6),transparent)}
+.lvBar{position:absolute;bottom:0;left:0;right:0;padding:18px 24px calc(22px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:space-between;background:linear-gradient(transparent,rgba(0,0,0,.65))}
+.lvX{width:50px;height:50px;border-radius:50%;border:0;background:rgba(255,255,255,.22);color:#fff;font-size:20px}
+.lvShot{width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:rgba(255,255,255,.35)}
+.lvShot:active{background:#fff}
+label.lvAuto{color:#fff;display:flex;gap:6px;align-items:center;font-size:14px;margin:0;width:64px}
+label.lvAuto input{width:auto;margin:0}
+.lvGuide{position:absolute;left:7%;right:7%;top:30%;bottom:30%;border:2px dashed rgba(255,255,255,.45);border-radius:14px;pointer-events:none}
+@media print{header,main,#toast,.overlay{display:none!important}.fs{display:flex!important;position:static}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+</head>
+<body>
+<header><b>PBM Networking</b>
+<nav><button data-v="home">Home</button><button data-v="scan">Scan</button><button data-v="qr">My QR</button><a id="navOut" target="_top">Outreach</a></nav>
+</header>
+<main>
+<!-- HOME -->
+<section id="v-home" class="hidden">
+<div class="big2">
+<button class="big" onclick="go('scan')">📷<span>Scan Visiting Card</span></button>
+<button class="big alt" onclick="go('qr')">🔳<span>Show My QR Code</span></button>
+</div>
+<div class="tiles" id="tiles"><div class="busy" style="grid-column:1/-1">Loading…</div></div>
+<h3>Pending WhatsApp follow-ups</h3>
+<div id="pending" class="list"></div>
+<h3>Upcoming 1-2-1 meetings</h3>
+<div id="upcoming" class="list"></div>
+<details id="filt">
+<summary>Find networking contacts</summary>
+<div class="grid2">
+<label>Event<select id="fEvent"><option value="">All</option></select></label>
+<label>Source<select id="fSource"><option value="">All</option><option>Visiting Card Scan</option><option>Digital Visiting Card QR</option></select></label>
+<label>Industry<select id="fIndustry"><option value="">All</option></select></label>
+<label>Company<input id="fCompany" placeholder="contains…"></label>
+<label>Follow-up<select id="fStatus"><option value="">All</option><option>Pending</option><option>Sent</option><option>No mobile</option></select></label>
+<label>&nbsp;<button class="btn ghost" style="margin-top:4px;min-height:44px" onclick="clearFilters()">Clear</button></label>
+<label>From<input type="date" id="fFrom"></label>
+<label>To<input type="date" id="fTo"></label>
+</div>
+<button class="btn primary" onclick="loadDash(true)">Apply filters</button>
+<div id="resCount" class="empty"></div>
+<div id="results" class="list"></div>
+</details>
+</section>
+
+<!-- SCAN -->
+<section id="v-scan" class="hidden">
+<div id="s1">
+<button type="button" class="big" style="width:100%;margin-bottom:12px;min-height:100px;background:#1a7f4b" onclick="liveScan(function(p){ startFront(Promise.resolve(p)); })">🎯<span>Live scan – auto-detects &amp; captures the card</span></button>
+<div class="big2">
+<label class="big" style="margin:0">📷<span>Take photo of card</span><input type="file" accept="image/*" capture="environment" id="cam" hidden></label>
+<label class="big alt" style="margin:0">🖼️<span>Upload from gallery</span><input type="file" accept="image/*" id="gal" hidden></label>
+</div>
+<button class="link" onclick="manual()">Type details manually instead</button>
+<p class="empty">Tip: lay the card flat in good light. If the camera doesn't open, allow camera access for your browser in phone Settings, or use “Upload from gallery”.</p>
+<div id="sPrev"></div>
+<div id="sBusy" class="busy hidden">Reading the card…</div>
+</div>
+<form id="s2" class="hidden" onsubmit="saveScan(event)" autocomplete="off">
+<div id="sOcr" class="banner warn hidden"></div>
+<div id="sExisting" class="banner hidden"></div>
+<div id="backBox" class="banner">
+<b>Card has details on the back?</b>
+<button type="button" class="btn primary" style="margin-top:8px" onclick="liveScan(function(p){ startBack(Promise.resolve(p)); })">🎯 Live scan back side</button>
+<label class="btn ghost" style="margin-top:8px">📷 Photo of back side<input type="file" accept="image/*" capture="environment" id="camBack" hidden></label>
+<div id="backBusy" class="busy hidden">Reading the back side…</div>
+</div>
+<h3>Contact details</h3>
+<label>Full name<input id="c_name"></label>
+<div class="grid2">
+<label>Designation<input id="c_designation"></label>
+<label>Company<input id="c_company"></label>
+<label>Mobile<input id="c_mobile" type="tel" inputmode="tel" onblur="checkExisting()"></label>
+<label>Other phone<input id="c_alt_mobile" type="tel" inputmode="tel"></label>
+</div>
+<label>Email<input id="c_email" type="email" inputmode="email" onblur="checkExisting()"></label>
+<div class="grid2">
+<label>Website<input id="c_website" inputmode="url"></label>
+<label>Industry<input id="c_industry"></label>
+<label>City<input id="c_city"></label>
+<label>LinkedIn<input id="c_linkedin" inputmode="url"></label>
+</div>
+<label>Office address<textarea id="c_address" rows="2"></textarea></label>
+<h3>Where did you meet?</h3>
+<label>Recent events<select id="evPick" onchange="pickEvent()"><option value="">— new event —</option></select></label>
+<label>Event name<input id="ev_name" required placeholder="e.g. BNI Pune Titans weekly meeting"></label>
+<div class="grid2">
+<label>Category<select id="ev_cat"></select></label>
+<label>Date<input type="date" id="ev_date"></label>
+</div>
+<label>Location<input id="ev_loc"></label>
+<label>Introduced by (optional)<input id="ev_intro"></label>
+<label>Discussion notes (optional)<textarea id="ev_notes" rows="2"></textarea></label>
+<label>Business opportunity (optional)<textarea id="ev_opp" rows="2"></textarea></label>
+<button class="btn primary" id="sSave" type="submit">Save contact</button>
+<button class="btn ghost" type="button" onclick="resetScan()">Cancel</button>
+</form>
+<div id="s3" class="hidden">
+<div id="sDone" class="banner ok"></div>
+<div id="waAsk" class="banner">
+<b>Send a WhatsApp message to <span id="waAskName"></span>?</b>
+<div class="grid2" style="margin-top:8px">
+<button class="btn primary" type="button" onclick="wfYes()">Yes</button>
+<button class="btn ghost" type="button" onclick="wfNo()">Not now</button>
+</div>
+</div>
+<div id="waForm" class="hidden">
+<label>Where did we meet?<input id="wf_where" oninput="wfBuild()"></label>
+<label class="chk"><input type="checkbox" id="wf_121" checked onchange="wfBuild()"> Ask for a 1-2-1 meeting</label>
+<div id="wf_121box">
+<label>Schedule 1-2-1 follow-up (optional)<input type="datetime-local" id="wf_when" onchange="wfBuild()"></label>
+<label class="chk"><input type="checkbox" id="wf_cal" checked> Add to my Google Calendar</label>
+</div>
+<label>Message (you can edit)<textarea id="wf_msg" rows="11"></textarea></label>
+<div id="wf_nomob" class="banner warn hidden">No mobile number on this card – add one to send on WhatsApp.</div>
+<a class="btn wa" id="wf_wa" target="_blank" onclick="return wfOpen()">Open WhatsApp to send</a>
+<button class="btn ghost hidden" id="wf_sent" type="button" onclick="wfMarkSent()">✓ I sent it – mark as sent</button>
+<button class="btn ghost" type="button" onclick="openFollow(lastSaved)">Other message styles</button>
+</div>
+<button class="btn" onclick="resetScan(true)">📷 Scan next card</button>
+<button class="btn ghost" onclick="go('home')">Done</button>
+</div>
+</section>
+
+<!-- QR -->
+<section id="v-qr" class="hidden">
+<div id="qrMissing" class="banner warn hidden">The public card page isn't connected yet (Settings → “Digital Card URL”).</div>
+<label>Which QR code?<select id="qrSel" onchange="showQr()"></select></label>
+<div class="qrbox"><canvas id="qrCanvas"></canvas><div id="qrLabel" style="font-weight:600;margin-top:6px"></div><small id="qrUrl"></small></div>
+<button class="btn primary" onclick="fullQr()">⛶ Show full screen</button>
+<div class="grid2">
+<button class="btn" onclick="downloadQr()">⬇ Download PNG</button>
+<a class="btn wa" id="qrShare">Share on WhatsApp</a>
+<button class="btn" onclick="printQr()">🖨 Print</button>
+<a class="btn ghost" id="qrOpen">Preview card page</a>
+</div>
+<button class="btn ghost" id="qrToggle" onclick="toggleQr()">Deactivate this QR</button>
+<div id="qrSaved" class="empty"></div>
+<details>
+<summary>Create an event QR code</summary>
+<label>QR name<input id="nq_name" placeholder="e.g. MCCIA Budget Seminar"></label>
+<div class="grid2">
+<label>Category<select id="nq_cat"></select></label>
+<label>Event date<input type="date" id="nq_date"></label>
+</div>
+<label>Event name visitors see<input id="nq_event" placeholder="e.g. MCCIA Budget Seminar 2026"></label>
+<button class="btn primary" onclick="createQr()">Create QR</button>
+</details>
+</section>
+</main>
+
+<!-- follow-up panel -->
+<div id="sheet" class="overlay hidden" onclick="if(event.target===this)closeSheet()">
+<div class="panel">
+<div class="ph"><b id="fuName">Follow-up</b><button class="x" onclick="closeSheet()">✕</button></div>
+<div class="tabs" id="fuTabs">
+<button data-t="professional" class="on">Professional</button><button data-t="friendly">Friendly</button><button data-t="short">Short</button>
+</div>
+<textarea id="fuMsg" rows="11" oninput="setWa()"></textarea>
+<a id="fuWa" class="btn wa" onclick="waOpened()">Send on WhatsApp</a>
+<div id="fuNoMob" class="banner warn hidden">No mobile number saved for this contact.</div>
+<button id="fuSent" class="btn ghost" onclick="markSent()">✓ Mark as sent</button>
+<div class="sub">
+<b>Schedule a 1-2-1</b>
+<input type="datetime-local" id="fuWhen">
+<input id="fuNotes" placeholder="Place / agenda (optional)">
+<label class="chk"><input type="checkbox" id="fuCal" checked> Add to my Google Calendar</label>
+<button class="btn ghost" onclick="saveMeeting()">Save 1-2-1</button>
+</div>
+</div>
+</div>
+
+<div id="fs" class="fs hidden" onclick="closeFull()">
+<canvas id="fsCanvas"></canvas>
+<h2 id="fsName"></h2>
+<p>Scan to save my contact</p>
+<p id="fsEvent" style="font-size:13px"></p>
+<p style="font-size:12px;color:#98a2b3;margin-top:14px">Tap anywhere to close</p>
+</div>
+<div id="toast"></div>
+<div id="lv" class="lv hidden">
+<video id="lvVid" playsinline muted autoplay></video>
+<div class="lvGuide" id="lvGuide"></div>
+<canvas id="lvOv"></canvas>
+<div class="lvTop" id="lvHint">Starting camera…</div>
+<div class="lvBar">
+<button type="button" class="lvX" onclick="lvStop()" aria-label="Close">✕</button>
+<button type="button" class="lvShot" onclick="lvCapture()" aria-label="Capture"></button>
+<label class="lvAuto"><input type="checkbox" id="lvAuto" checked> Auto</label>
+</div>
+</div>
+
+<script>
+var API = 'https://script.google.com/macros/s/AKfycbxiuIGQVHMmEQ7oxAgw7ZHf8rGkVFoXWAzV6GO2Uri-CtMNVpfzg_9tT1A0GVt6oYJY/exec';
+var HP = new URLSearchParams(location.hash.replace(/^#/, ''));
+var K = HP.get('k') || '';
+try { if (K) localStorage.setItem('nwK', K); else K = localStorage.getItem('nwK') || ''; } catch (e) {}
+var APP = { page: HP.get('p') || 'home', categories: [], name: 'My card',
+  today: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10) };
+var dash = null, events = [], qrData = null, curQr = null, fu = null, lastSaved = null, curImage = '';
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function toast(m){ var t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(function(){t.classList.remove('show');},2600); }
+function run(fn){
+var a=[].slice.call(arguments,1), k=a.shift();
+return fetch(API, { method:'POST', credentials:'omit', body: JSON.stringify({ fn: fn, k: k, args: a }) })
+.then(function(r){ return r.json(); }, function(){ throw 'Network problem – check your internet connection and try again.'; })
+.then(function(j){ if(j && j.ok) return j.result; throw (j && j.error) || 'Something went wrong – please try again.'; });
+}
+function store(k,v){ try{ if(v===undefined) return JSON.parse(localStorage.getItem(k)||'null'); localStorage.setItem(k,JSON.stringify(v)); }catch(e){ return null; } }
+
+/* ---------- navigation ---------- */
+function go(v){
+['home','scan','qr'].forEach(function(x){ $('v-'+x).classList.toggle('hidden', x!==v); });
+document.querySelectorAll('nav button').forEach(function(b){ b.classList.toggle('on', b.dataset.v===v); });
+window.scrollTo(0,0);
+if(v==='home') loadDash(false);
+if(v==='scan' && !events.length) loadEvents();
+if(v==='qr') loadQr(null);
+}
+document.querySelectorAll('nav button').forEach(function(b){ b.onclick=function(){ go(b.dataset.v); }; });
+
+/* ---------- home ---------- */
+function filters(){ return { event:$('fEvent').value, source:$('fSource').value, industry:$('fIndustry').value, company:$('fCompany').value.trim(), status:$('fStatus').value, from:$('fFrom').value, to:$('fTo').value }; }
+function clearFilters(){ ['fEvent','fSource','fIndustry','fCompany','fStatus','fFrom','fTo'].forEach(function(i){ $(i).value=''; }); loadDash(true); }
+function loadDash(withResults){
+run('nwGetDashboard', K, filters()).then(function(d){
+dash=d; var s=d.stats;
+$('tiles').innerHTML=[['scanned','Cards scanned'],['qr','Via my QR'],['today','New today'],['pending','Pending follow-ups'],['upcoming','Upcoming 1-2-1s']]
+.map(function(t){ return '<div class="tile"><b>'+s[t[0]]+'</b><small>'+t[1]+'</small></div>'; }).join('');
+$('pending').innerHTML = d.pending.length ? d.pending.map(function(r){ return item(r,'<button class="btn sm primary" onclick="openFollow(\''+r.id+'\')">Follow up</button>'); }).join('') : '<div class="empty">All caught up 🎉</div>';
+$('upcoming').innerHTML = d.upcoming.length ? d.upcoming.map(function(r){ return item(r,'<button class="btn sm" onclick="meetStatus(\''+r.id+'\',\'Done\')">Done</button>', '📅 '+r.meeting); }).join('') : '<div class="empty">None scheduled</div>';
+fillSel('fEvent', d.options.events); fillSel('fIndustry', d.options.industries);
+if(withResults){
+$('resCount').textContent = d.total + ' match' + (d.total===1?'':'es') + (d.total>d.results.length?' (showing latest '+d.results.length+')':'');
+$('results').innerHTML = d.results.map(function(r){ return item(r, r.status==='Pending' ? '<button class="btn sm primary" onclick="openFollow(\''+r.id+'\')">Follow up</button>' : '<small>'+esc(r.status)+'</small>'); }).join('');
+}
+}).catch(function(e){ $('tiles').innerHTML='<div class="banner warn" style="grid-column:1/-1">'+esc(e)+'</div>'; });
+}
+function fillSel(id, vals){ var s=$(id), cur=s.value; s.innerHTML='<option value="">All</option>'+vals.map(function(v){ return '<option>'+esc(v)+'</option>'; }).join(''); s.value=cur; }
+function item(r, actions, extra){
+var sub=[r.designation,r.company].filter(Boolean).join(', ');
+var src=r.source==='Digital Visiting Card QR'?'QR':'Card';
+return '<div class="item"><div><b>'+esc(r.name||'(no name)')+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+
+'<small>'+(extra?esc(extra)+' · ':'')+esc(r.event||'')+(r.eventDate?' · '+esc(r.eventDate):'')+' · '+src+'</small></div><div class="acts">'+actions+'</div></div>';
+}
+function meetStatus(id, st){ run('nwSetMeetingStatus', K, id, st).then(function(){ toast('Marked '+st.toLowerCase()); loadDash(false); }).catch(toast); }
+
+/* ---------- scan ---------- */
+$('cam').onchange=function(){ handleFile(this.files[0]); this.value=''; };
+$('gal').onchange=function(){ handleFile(this.files[0]); this.value=''; };
+function shrink(file){
+return new Promise(function(res,rej){
+var url=URL.createObjectURL(file), img=new Image();
+img.onload=function(){ var max=1600, w=img.naturalWidth, h=img.naturalHeight, sc=Math.min(1,max/Math.max(w,h));
+var c=document.createElement('canvas'); c.width=Math.round(w*sc); c.height=Math.round(h*sc);
+c.getContext('2d').drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg',0.85)); };
+img.onerror=function(){ rej('Could not open this image – try another photo.'); };
+img.src=url;
+});
+}
+/* auto edge-detection + perspective correction (opencv.js + jscanify, loaded on first use) */
+var cvP=null;
+function loadScript(src){ return new Promise(function(res,rej){ var s=document.createElement('script'); s.src=src; s.async=true; s.onload=res; s.onerror=function(){ rej('load failed'); }; document.head.appendChild(s); }); }
+function loadCv(){
+if(cvP) return cvP;
+cvP=loadScript('https://cdn.jsdelivr.net/npm/jscanify@1.4.3/src/opencv.js').then(function(){
+return new Promise(function(res){ var t0=Date.now(); (function w(){ if(window.cv && cv.Mat) return res(); if(window.cv && cv.then){ cv.then(function(m){ window.cv=m; res(); }); return; } if(Date.now()-t0>20000) return res(); setTimeout(w,200); })(); });
+}).then(function(){ return loadScript('https://cdn.jsdelivr.net/npm/jscanify@1.4.3/src/jscanify.js'); });
+cvP.catch(function(){ cvP=null; });
+return cvP;
+}
+function withTimeout(p, ms){ return Promise.race([p, new Promise(function(_,rej){ setTimeout(function(){ rej('timeout'); }, ms); })]); }
+function dist(a,b){ return Math.hypot(a.x-b.x, a.y-b.y); }
+function autoCrop(dataUrl){
+return withTimeout(loadCv(), 25000).then(function(){
+return new Promise(function(res){
+var img=new Image(); img.onload=function(){
+try{
+if(!(window.cv && cv.Mat && window.jscanify)) return res(null);
+var c=document.createElement('canvas'); c.width=img.naturalWidth; c.height=img.naturalHeight; c.getContext('2d').drawImage(img,0,0);
+var sc=new jscanify(), mat=cv.imread(c), cont=sc.findPaperContour(mat);
+if(!cont){ mat.delete(); return res(null); }
+var p=sc.getCornerPoints(cont, mat); mat.delete();
+if(!p.topLeftCorner||!p.topRightCorner||!p.bottomLeftCorner||!p.bottomRightCorner) return res(null);
+var w=Math.max(dist(p.topLeftCorner,p.topRightCorner), dist(p.bottomLeftCorner,p.bottomRightCorner));
+var h=Math.max(dist(p.topLeftCorner,p.bottomLeftCorner), dist(p.topRightCorner,p.bottomRightCorner));
+var area=(w*h)/(c.width*c.height);
+if(area<0.12 || area>0.97 || w<200 || h<120) return res(null);
+var k=Math.min(1, 1400/Math.max(w,h));
+var out=sc.extractPaper(c, Math.round(w*k), Math.round(h*k), p);
+res(out ? out.toDataURL('image/jpeg',0.9) : null);
+}catch(e){ res(null); }
+}; img.onerror=function(){ res(null); }; img.src=dataUrl;
+});
+}).catch(function(){ return null; });
+}
+function prep(f){
+return shrink(f).then(function(data){ return autoCrop(data).then(function(c){ return { data: c||data, cropped: !!c }; }); });
+}
+$('camBack').onchange=function(){ handleBack(this.files[0]); this.value=''; };
+function handleBack(f){ if(!f) return; startBack(prep(f)); }
+function startBack(pp){
+$('backBusy').classList.remove('hidden');
+pp.then(function(p){
+$('sPrev').insertAdjacentHTML('beforeend','<img src="'+p.data+'" style="margin-top:6px">');
+return run('nwScanCard', K, p.data);
+}).then(function(r){
+$('backBusy').classList.add('hidden');
+if(r.imageUrl) curImage=[curImage, r.imageUrl].filter(Boolean).join(' | ');
+var c=r.card||{}, n=0;
+['name','designation','company','mobile','alt_mobile','email','website','industry','city','linkedin','address'].forEach(function(k){
+var v=c[k]; if(!v) return; var el=$('c_'+k);
+if(!el.value.trim()){ el.value=v; n++; }
+else if(k==='mobile' && el.value.replace(/\D/g,'').slice(-10)!==String(v).replace(/\D/g,'').slice(-10) && !$('c_alt_mobile').value.trim()){ $('c_alt_mobile').value=v; n++; }
+});
+toast(n ? 'Back side added – filled '+n+' more field'+(n>1?'s':'') : 'Back side saved – no new details found');
+}).catch(function(e){ $('backBusy').classList.add('hidden'); toast(e); });
+}
+function handleFile(f){ if(!f) return; startFront(prep(f)); }
+function startFront(pp){
+$('sBusy').classList.remove('hidden'); $('sPrev').innerHTML='';
+$('sBusy').textContent='Finding the card edges…';
+pp.then(function(p){
+$('sPrev').innerHTML='<img src="'+p.data+'">'+(p.cropped?'<div class="empty">✓ Card auto-detected and straightened</div>':'');
+$('sBusy').textContent='Reading the card…';
+return run('nwScanCard', K, p.data);
+}).then(function(r){
+$('sBusy').classList.add('hidden');
+curImage=r.imageUrl;
+showForm(r.card, r.ocr!=='OK' ? (r.ocr==='No card found' ? 'No card was found in the photo – please type the details or retake the photo.' : 'The card could not be read automatically – please type the details.') : (r.more ? 'This photo has '+(r.more+1)+' cards – showing the first one. Scan the others separately.' : ''), r.existing);
+}).catch(function(e){ $('sBusy').classList.add('hidden'); toast(e); showForm({}, 'Reading failed ('+e+'). Please type the details.', null); });
+}
+function manual(){ curImage=''; showForm({}, '', null); }
+function showForm(c, warn, existing){
+$('s1').classList.add('hidden'); $('s2').classList.remove('hidden'); $('s3').classList.add('hidden');
+['name','designation','company','mobile','alt_mobile','email','website','industry','city','linkedin','address'].forEach(function(k){ $('c_'+k).value=c[k]||''; });
+$('sOcr').textContent=warn||''; $('sOcr').classList.toggle('hidden', !warn);
+showExisting(existing);
+var last=store('nwLastEvent');
+if(!$('ev_name').value && last && last.date===APP.today){ $('ev_name').value=last.name; $('ev_cat').value=last.cat||'Other'; $('ev_loc').value=last.loc||''; }
+if(!$('ev_date').value) $('ev_date').value=APP.today;
+window.scrollTo(0,0);
+}
+function showExisting(ex){
+var b=$('sExisting');
+if(!ex){ b.classList.add('hidden'); return; }
+b.innerHTML='Already in your CRM: <b>'+esc(ex.name||'(no name)')+'</b>'+(ex.company?' – '+esc(ex.company):'')+(ex.event?'<br>Met at '+esc(ex.event)+(ex.dateMet?' ('+esc(ex.dateMet)+')':''):'')+'<br><small>Saving adds this meeting to their history – no duplicate is created.</small>';
+b.classList.remove('hidden');
+}
+function checkExisting(){
+var m=$('c_mobile').value.trim(), e=$('c_email').value.trim();
+if(!m && !e) return;
+run('nwCheckExisting', K, m, e).then(showExisting).catch(function(){});
+}
+function loadEvents(){
+run('nwGetEvents', K).then(function(list){
+events=list;
+$('evPick').innerHTML='<option value="">— new event —</option>'+list.map(function(e,i){ return '<option value="'+i+'">'+esc(e.name)+(e.date?' · '+e.date:'')+'</option>'; }).join('');
+}).catch(function(){});
+}
+function pickEvent(){ var e=events[$('evPick').value]; if(!e) return; $('ev_name').value=e.name; $('ev_cat').value=e.category||'Other'; if(e.date) $('ev_date').value=e.date; $('ev_loc').value=e.location||''; }
+function saveScan(ev){
+ev.preventDefault();
+var d={ imageUrl:curImage };
+['name','designation','company','mobile','alt_mobile','email','website','industry','city','linkedin','address'].forEach(function(k){ d[k]=$('c_'+k).value.trim(); });
+d.eventName=$('ev_name').value.trim(); d.eventCategory=$('ev_cat').value; d.eventDate=$('ev_date').value; d.eventLocation=$('ev_loc').value.trim();
+d.introducedBy=$('ev_intro').value.trim(); d.notes=$('ev_notes').value.trim(); d.opportunity=$('ev_opp').value.trim();
+if(!d.name && !d.mobile){ toast('Enter at least a name or mobile'); return; }
+if(d.mobile && d.mobile.replace(/\D/g,'').length<10){ toast('Mobile number looks too short'); return; }
+if(!d.eventName){ toast('Enter the event name'); return; }
+var b=$('sSave'); b.disabled=true; b.textContent='Saving…';
+run('nwSaveScannedContact', K, d).then(function(r){
+store('nwLastEvent',{ name:d.eventName, cat:d.eventCategory, date:d.eventDate, loc:d.eventLocation });
+lastSaved=r;
+$('s2').classList.add('hidden'); $('s3').classList.remove('hidden');
+$('sDone').innerHTML='✓ '+esc(r.name||r.mobile)+' saved '+(r.isNew?'as a new contact':'– added to their existing record');
+wfAsk(r, d);
+}).catch(function(e){ toast(e); }).then(function(){ b.disabled=false; b.textContent='Save contact'; });
+}
+function resetScan(again){
+$('s2').reset(); $('s1').classList.remove('hidden'); $('s2').classList.add('hidden'); $('s3').classList.add('hidden');
+$('sPrev').innerHTML=''; curImage=''; $('ev_intro').value=''; $('ev_notes').value=''; $('ev_opp').value='';
+wf=null; $('waForm').classList.add('hidden'); $('waAsk').classList.remove('hidden');
+window.scrollTo(0,0);
+if(again) setTimeout(function(){ $('cam').click(); }, 50);
+}
+
+/* ---------- live camera scanner: finds the card edges in real time and captures when steady ---------- */
+var LS={ stream:null, timer:0, cb:null, small:null, hist:[], last:null, busy:false };
+function cvReady(){ return !!(window.cv && cv.Mat && cv.imread); }
+function liveScan(cb){
+LS.cb=cb; LS.hist=[]; LS.last=null; LS.busy=false;
+$('lv').classList.remove('hidden'); $('lvHint').textContent='Starting camera…';
+loadCv();
+if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ lvFail('Live camera is not available in this browser – use “Take photo of card”.'); return; }
+navigator.mediaDevices.getUserMedia({ audio:false, video:{ facingMode:{ ideal:'environment' }, width:{ ideal:1920 }, height:{ ideal:1080 } } })
+.then(function(st){ LS.stream=st; var v=$('lvVid'); v.srcObject=st; v.muted=true; v.setAttribute('playsinline',''); return v.play(); })
+.then(function(){ $('lvHint').textContent = cvReady() ? 'Hold the card flat inside the frame' : 'Loading auto-detect… (tap the button to capture now)'; lvLoop(); })
+.catch(function(){ lvFail('Camera blocked – allow camera access for this site in Settings, or use “Take photo of card”.'); });
+}
+function lvStop(){
+clearTimeout(LS.timer);
+if(LS.stream) LS.stream.getTracks().forEach(function(t){ t.stop(); });
+LS.stream=null; $('lvVid').srcObject=null; $('lv').classList.add('hidden');
+var o=$('lvOv'); o.getContext('2d').clearRect(0,0,o.width,o.height);
+}
+function lvFail(m){ lvStop(); toast(m); }
+function lvLoop(){
+if(!LS.stream) return;
+var t0=Date.now();
+try{ lvFrame(); }catch(e){}
+LS.timer=setTimeout(lvLoop, Math.max(40, 130-(Date.now()-t0)));
+}
+function lvFrame(){
+var v=$('lvVid'); if(!v.videoWidth) return;
+var ov=$('lvOv'), r=ov.getBoundingClientRect(), dpr=window.devicePixelRatio||1;
+if(ov.width!==Math.round(r.width*dpr) || ov.height!==Math.round(r.height*dpr)){ ov.width=Math.round(r.width*dpr); ov.height=Math.round(r.height*dpr); }
+var g=ov.getContext('2d'); g.clearRect(0,0,ov.width,ov.height);
+if(!cvReady()) return;
+var sw=480, s=sw/v.videoWidth, sh=Math.round(v.videoHeight*s);
+if(!LS.small) LS.small=document.createElement('canvas');
+LS.small.width=sw; LS.small.height=sh;
+LS.small.getContext('2d').drawImage(v,0,0,sw,sh);
+var q=findQuad(LS.small);
+if(!q){ LS.hist=[]; LS.last=null; $('lvGuide').style.display=''; $('lvHint').textContent='Hold the card flat inside the frame'; return; }
+$('lvGuide').style.display='none';
+LS.last={ q:q, s:s }; LS.hist.push(q); if(LS.hist.length>6) LS.hist.shift();
+var stable=false;
+if(LS.hist.length>=5){ var a=LS.hist[0], mv=0; for(var i=0;i<4;i++) mv=Math.max(mv, Math.hypot(a[i].x-q[i].x, a[i].y-q[i].y)); stable = mv < sw*0.02; }
+var sc=Math.max(r.width/sw, r.height/sh), ox=(r.width-sw*sc)/2, oy=(r.height-sh*sc)/2;
+g.save(); g.scale(dpr,dpr); g.lineWidth=4; g.lineJoin='round';
+g.strokeStyle= stable ? '#22c55e' : '#facc15'; g.fillStyle= stable ? 'rgba(34,197,94,.2)' : 'rgba(250,204,21,.12)';
+g.beginPath(); q.forEach(function(p,i){ var x=ox+p.x*sc, y=oy+p.y*sc; if(i) g.lineTo(x,y); else g.moveTo(x,y); }); g.closePath(); g.fill(); g.stroke(); g.restore();
+$('lvHint').textContent = stable ? 'Hold still – capturing…' : 'Card found – hold steady';
+if(stable && $('lvAuto').checked) lvCapture();
+}
+function findQuad(canvas){
+var src=cv.imread(canvas), gray=new cv.Mat(), edges=new cv.Mat(), cnts=new cv.MatVector(), hier=new cv.Mat(), best=null, bestA=0;
+try{
+cv.cvtColor(src, gray, cv.COLOR_RGBA2GRAY);
+cv.GaussianBlur(gray, gray, new cv.Size(5,5), 0);
+cv.Canny(gray, edges, 40, 120);
+var k=cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(3,3)); cv.dilate(edges, edges, k); k.delete();
+cv.findContours(edges, cnts, hier, cv.RETR_EXTERNAL, cv.CHAIN_APPROX_SIMPLE);
+var total=canvas.width*canvas.height;
+for(var i=0;i<cnts.size();i++){
+var c=cnts.get(i), ar=cv.contourArea(c);
+if(ar>total*0.12 && ar<total*0.97 && ar>bestA){
+var ap=new cv.Mat(); cv.approxPolyDP(c, ap, 0.03*cv.arcLength(c,true), true);
+if(ap.rows===4 && cv.isContourConvex(ap)){ bestA=ar; best=[]; for(var j=0;j<4;j++) best.push({ x:ap.data32S[j*2], y:ap.data32S[j*2+1] }); }
+ap.delete();
+}
+c.delete();
+}
+} finally { src.delete(); gray.delete(); edges.delete(); cnts.delete(); hier.delete(); }
+return best ? orderQuad(best) : null;
+}
+function orderQuad(p){
+var s=p.map(function(a){ return a.x+a.y; }), d=p.map(function(a){ return a.y-a.x; });
+return [ p[s.indexOf(Math.min.apply(null,s))], p[d.indexOf(Math.min.apply(null,d))], p[s.indexOf(Math.max.apply(null,s))], p[d.indexOf(Math.max.apply(null,d))] ];
+}
+function lvCapture(){
+if(LS.busy || !LS.stream) return;
+var v=$('lvVid'), W=v.videoWidth, H=v.videoHeight; if(!W) return;
+LS.busy=true;
+var fc=document.createElement('canvas'); fc.width=W; fc.height=H; fc.getContext('2d').drawImage(v,0,0,W,H);
+var out=null, cropped=false;
+try{
+if(cvReady() && LS.last){
+var q=LS.last.q.map(function(p){ return { x:p.x/LS.last.s, y:p.y/LS.last.s }; });
+var w=Math.max(dist(q[0],q[1]), dist(q[3],q[2])), h=Math.max(dist(q[0],q[3]), dist(q[1],q[2]));
+var k=Math.min(1, 1600/Math.max(w,h)); w=Math.round(w*k); h=Math.round(h*k);
+var sm=cv.imread(fc), dm=new cv.Mat();
+var a=cv.matFromArray(4,1,cv.CV_32FC2,[q[0].x,q[0].y,q[1].x,q[1].y,q[2].x,q[2].y,q[3].x,q[3].y]);
+var b=cv.matFromArray(4,1,cv.CV_32FC2,[0,0,w,0,w,h,0,h]);
+var M=cv.getPerspectiveTransform(a,b);
+cv.warpPerspective(sm, dm, M, new cv.Size(w,h), cv.INTER_LINEAR, cv.BORDER_REPLICATE);
+var oc=document.createElement('canvas'); cv.imshow(oc, dm);
+sm.delete(); dm.delete(); a.delete(); b.delete(); M.delete();
+out=oc.toDataURL('image/jpeg',0.9); cropped=true;
+}
+}catch(e){ out=null; }
+if(!out){ var k2=Math.min(1,1600/Math.max(W,H)), c2=document.createElement('canvas'); c2.width=Math.round(W*k2); c2.height=Math.round(H*k2); c2.getContext('2d').drawImage(fc,0,0,c2.width,c2.height); out=c2.toDataURL('image/jpeg',0.85); }
+try{ if(navigator.vibrate) navigator.vibrate(60); }catch(e){}
+var cb=LS.cb; lvStop(); LS.busy=false;
+if(cb) cb({ data:out, cropped:cropped });
+}
+
+/* ---------- WhatsApp prompt after a scan (click-to-chat only – you press Send in WhatsApp) ---------- */
+var wf=null;
+function wfAsk(r, d){
+wf={ r:r, where:[d.eventName, d.eventLocation].filter(String).join(', '), sent:false };
+$('waAskName').textContent=r.name||r.mobile||'this contact';
+$('waAsk').classList.remove('hidden'); $('waForm').classList.add('hidden'); $('wf_sent').classList.add('hidden');
+}
+function wfNo(){ $('waAsk').classList.add('hidden'); toast('Saved – you can follow up later from Home'); }
+function wfYes(){
+$('waAsk').classList.add('hidden'); $('waForm').classList.remove('hidden');
+$('wf_where').value=wf.where; $('wf_121').checked=true; $('wf_when').value=''; $('wf_cal').checked=true;
+var mob=(wf.r.mobile||'').replace(/\D/g,'');
+$('wf_nomob').classList.toggle('hidden', !!mob); $('wf_wa').classList.toggle('off', !mob);
+wfBuild(); $('waForm').scrollIntoView({behavior:'smooth'});
+}
+function wfBuild(){
+if(!wf) return;
+var t=(wf.r.messages && wf.r.messages.card) || {}, one=$('wf_121').checked, w=$('wf_when').value;
+$('wf_121box').classList.toggle('hidden', !one);
+var where=$('wf_where').value.trim() || 'the event', when='';
+if(one && w){ when=' Would '+new Date(w).toLocaleString('en-IN',{weekday:'long', day:'numeric', month:'short', hour:'numeric', minute:'2-digit'})+' work for you?'; }
+var m='Hi '+(t.first||'there')+',\n\nIt was great to connect with you at '+where+'.';
+m+= one ? '\n\nI would love to have a 1-2-1 meeting to understand your business better and explore how we can support each other.'+when
+: '\n\nLooking forward to staying in touch.';
+if(t.vcf) m+='\n\nTap to save my contact card:\n'+t.vcf;
+if(t.linkedin) m+='\n\nLet\'s also connect on LinkedIn:\n'+t.linkedin;
+m+='\n\nRegards,\n'+(t.sig||'CMA Pravin Mahadik')+(t.firm ? '\n'+t.firm : '');
+$('wf_msg').value=m;
+}
+function wfOpen(){
+var mob=(wf.r.mobile||'').replace(/\D/g,''); if(!mob){ toast('No mobile number'); return false; }
+$('wf_wa').href='https://wa.me/'+mob+'?text='+encodeURIComponent($('wf_msg').value);
+var w=$('wf_when').value;
+if($('wf_121').checked && w && !wf.meetSaved){
+wf.meetSaved=true;
+run('nwScheduleMeeting', K, wf.r.interactionId, w, 'Met at '+($('wf_where').value.trim()||'event'), $('wf_cal').checked)
+.then(function(r){ toast('1-2-1 scheduled'+(r && r.calendar?' + added to Calendar':'')); }).catch(function(e){ wf.meetSaved=false; toast(e); });
+}
+$('wf_sent').classList.remove('hidden'); $('wf_sent').classList.add('primary');
+return true;
+}
+function wfMarkSent(){
+run('nwMarkFollowUp', K, wf.r.interactionId, $('wf_msg').value).then(function(){ toast('Follow-up marked as sent'); $('wf_sent').classList.add('hidden'); }).catch(toast);
+}
+
+/* ---------- follow-up panel ---------- */
+function openFollow(x){
+if(!x) return;
+if(typeof x==='string'){ toast('Loading…'); run('nwGetFollowUp', K, x).then(openFollow).catch(toast); return; }
+fu={ id:x.interactionId, name:x.name, mobile:x.mobile||'', messages:x.messages, tab:'professional', opened:false };
+$('fuName').textContent='Follow up: '+(x.name||x.mobile);
+document.querySelectorAll('#fuTabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.t==='professional'); });
+$('fuMsg').value=x.messages.professional; setWa();
+$('fuNoMob').classList.toggle('hidden', !!fu.mobile); $('fuWa').classList.toggle('off', !fu.mobile);
+$('fuSent').textContent='✓ Mark as sent'; $('fuWhen').value=''; $('fuNotes').value='';
+$('sheet').classList.remove('hidden');
+}
+document.querySelectorAll('#fuTabs button').forEach(function(b){ b.onclick=function(){
+document.querySelectorAll('#fuTabs button').forEach(function(x){ x.classList.toggle('on', x===b); });
+fu.tab=b.dataset.t; $('fuMsg').value=fu.messages[fu.tab]; setWa(); }; });
+function setWa(){ if(!fu) return; $('fuWa').href='https://wa.me/'+fu.mobile.replace(/\D/g,'')+'?text='+encodeURIComponent($('fuMsg').value); }
+function waOpened(){ fu.opened=true; $('fuSent').classList.add('primary'); $('fuSent').textContent='✓ I sent it – mark as sent'; }
+function closeSheet(){ $('sheet').classList.add('hidden'); }
+function markSent(){
+run('nwMarkFollowUp', K, fu.id, $('fuMsg').value).then(function(){ toast('Follow-up marked as sent'); closeSheet(); if(!$('v-home').classList.contains('hidden')) loadDash($('filt').open); }).catch(toast);
+}
+function saveMeeting(){
+var w=$('fuWhen').value; if(!w){ toast('Pick a date and time'); return; }
+run('nwScheduleMeeting', K, fu.id, w, $('fuNotes').value, $('fuCal').checked).then(function(r){ toast('1-2-1 saved'+(r.calendar?' + added to Calendar':'')); }).catch(toast);
+}
+
+/* ---------- QR ---------- */
+function drawQr(canvas, text, px){
+var q=qrcode(0,'M'); q.addData(text); q.make();
+var n=q.getModuleCount(), quiet=4, cell=Math.max(2,Math.floor(px/(n+quiet*2))), dim=cell*(n+quiet*2);
+canvas.width=dim; canvas.height=dim; var g=canvas.getContext('2d');
+g.fillStyle='#fff'; g.fillRect(0,0,dim,dim); g.fillStyle='#000';
+for(var r=0;r<n;r++) for(var c=0;c<n;c++) if(q.isDark(r,c)) g.fillRect((c+quiet)*cell,(r+quiet)*cell,cell,cell);
+}
+function loadQr(want){
+run('nwGetQrData', K).then(function(d){
+qrData=d; $('qrMissing').classList.toggle('hidden', !!d.base);
+var sel=$('qrSel'), cur=want||sel.value;
+sel.innerHTML=d.codes.map(function(c){ return '<option value="'+esc(c.id)+'">'+esc(c.name)+(c.status==='Inactive'?' (inactive)':'')+'</option>'; }).join('');
+sel.value = cur && d.codes.some(function(c){return c.id===cur;}) ? cur : 'MAIN';
+showQr();
+}).catch(toast);
+}
+function showQr(){
+curQr=qrData.codes.filter(function(c){ return c.id===$('qrSel').value; })[0];
+if(!curQr || !curQr.url){ $('qrLabel').textContent=''; $('qrUrl').textContent=''; return; }
+drawQr($('qrCanvas'), curQr.url, 600);
+$('qrLabel').textContent=curQr.name; $('qrUrl').textContent=curQr.url;
+$('qrShare').href='https://wa.me/?text='+encodeURIComponent('Hello! Here is my digital visiting card – tap to save my contact: '+curQr.url);
+$('qrOpen').href=curQr.url;
+$('qrToggle').classList.toggle('hidden', curQr.id==='MAIN');
+$('qrToggle').textContent = curQr.status==='Inactive' ? 'Re-activate this QR' : 'Deactivate this QR';
+$('qrSaved').innerHTML = curQr.image ? 'Saved PNG: <a href="'+esc(curQr.image)+'">open in Drive</a>' : '';
+}
+function fullQr(){
+if(!curQr || !curQr.url) return;
+drawQr($('fsCanvas'), curQr.url, 900);
+$('fsName').textContent=APP.name; $('fsEvent').textContent = curQr.eventName || '';
+$('fs').classList.remove('hidden');
+}
+function closeFull(){ $('fs').classList.add('hidden'); }
+function printQr(){ fullQr(); setTimeout(function(){ window.print(); }, 300); }
+function downloadQr(){
+if(!curQr || !curQr.url) return;
+var c=document.createElement('canvas'); drawQr(c, curQr.url, 1200);
+var out=document.createElement('canvas'); out.width=c.width; out.height=c.height+130;
+var g=out.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,out.width,out.height); g.drawImage(c,0,0);
+g.fillStyle='#14365c'; g.textAlign='center'; g.font='bold 44px Arial'; g.fillText(APP.name, out.width/2, c.height+40);
+g.fillStyle='#475467'; g.font='30px Arial'; g.fillText('Scan to save my contact', out.width/2, c.height+95);
+var data=out.toDataURL('image/png');
+try{ var a=document.createElement('a'); a.href=data; a.download=(curQr.name||'my-qr').replace(/[^\w\- ]+/g,'')+'.png'; a.target='_self'; document.body.appendChild(a); a.click(); a.remove(); }catch(e){}
+$('qrSaved').textContent='Saving a copy to Drive…';
+run('nwSaveQrImage', K, curQr.id, data).then(function(r){ curQr.image=r.url; $('qrSaved').innerHTML='Saved to Drive (folder “CRM QR Codes”): <a href="'+esc(r.url)+'">open / share</a>'; }).catch(toast);
+}
+function toggleQr(){
+var st = curQr.status==='Inactive' ? 'Active' : 'Inactive';
+run('nwSetQrStatus', K, curQr.id, st).then(function(){ toast('QR '+(st==='Active'?'activated':'deactivated')); loadQr(); }).catch(toast);
+}
+function createQr(){
+var o={ name:$('nq_name').value.trim(), category:$('nq_cat').value, eventName:$('nq_event').value.trim()||$('nq_name').value.trim(), eventDate:$('nq_date').value };
+if(!o.name){ toast('Give the QR a name'); return; }
+run('nwCreateQr', K, o).then(function(r){ toast('QR created'); $('nq_name').value=''; $('nq_event').value=''; $('nq_date').value=''; loadQr(r.id); }).catch(toast);
+}
+
+/* ---------- start ---------- */
+function startApp(){
+if (APP.url) $('navOut').href = APP.url + '?p=outreach&k=' + encodeURIComponent(K); else $('navOut').style.display = 'none';
+['ev_cat','nq_cat'].forEach(function(id){ $(id).innerHTML=APP.categories.map(function(c){ return '<option>'+esc(c)+'</option>'; }).join(''); });
+$('ev_cat').value='Networking Meeting';
+go(APP.page || 'home');
+}
+if(!K){
+document.querySelector('main').innerHTML='<div class="banner warn">This page is private. Open it from your private link.</div>';
+} else {
+document.querySelector('main').insertAdjacentHTML('afterbegin','<div id="boot" class="busy">Connecting…</div>');
+run('nwAppConfig', K).then(function(c){
+var pg=APP.page; for(var x in c) APP[x]=c[x]; APP.page=pg;
+var b=$('boot'); if(b) b.remove(); startApp();
+}).catch(function(e){ $('boot').outerHTML='<div class="banner warn">'+esc(e)+'</div>'; });
+setTimeout(loadCv, 1200); // warm up the auto-detect engine in the background
+}
+</script>
+</body>
+</html>
+
