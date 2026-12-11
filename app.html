@@ -274,7 +274,7 @@ label.lvAuto input{width:auto;margin:0}
 var API = 'https://script.google.com/macros/s/AKfycbxiuIGQVHMmEQ7oxAgw7ZHf8rGkVFoXWAzV6GO2Uri-CtMNVpfzg_9tT1A0GVt6oYJY/exec';
 var HP = new URLSearchParams(location.hash.replace(/^#/, ''));
 var K = HP.get('k') || '';
-try { if (K) localStorage.setItem('nwK', K); else K = localStorage.getItem('nwK') || ''; } catch (e) {}
+try { if (!K) K = localStorage.getItem('nwK') || ''; } catch (e) {}
 var APP = { page: HP.get('p') || 'home', categories: [], name: 'My card',
   today: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10) };
 var dash = null, events = [], qrData = null, curQr = null, fu = null, lastSaved = null, curImage = '';
@@ -710,8 +710,9 @@ document.querySelector('main').innerHTML='<div class="banner warn">This page is 
 document.querySelector('main').insertAdjacentHTML('afterbegin','<div id="boot" class="busy">Connecting…</div>');
 run('nwAppConfig', K).then(function(c){
 var pg=APP.page; for(var x in c) APP[x]=c[x]; APP.page=pg;
+try{ localStorage.setItem('nwK', K); }catch(e){}
 var b=$('boot'); if(b) b.remove(); startApp();
-}).catch(function(e){ $('boot').outerHTML='<div class="banner warn">'+esc(e)+'</div>'; });
+}).catch(function(e){ if(e==='Not authorised'){ try{ localStorage.removeItem('nwK'); }catch(x){} } $('boot').outerHTML='<div class="banner warn">'+esc(e)+'</div>'; });
 setTimeout(loadCv, 1200); // warm up the auto-detect engine in the background
 }
 </script>
