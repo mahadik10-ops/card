@@ -80,6 +80,8 @@ input{width:100%;font-size:16px;padding:12px;border:1px solid #cfd6df;border-rad
 .hidden{display:none!important}
 .thanks{text-align:center}
 .thanks .big{font-size:46px}
+.state{font-size:13px;color:var(--muted);margin:2px 0 8px}
+.state.ok{color:#1a7f4b;font-weight:600}
 .foot{text-align:center;font-size:11.5px;color:#98a2b3;margin:18px 20px 0;line-height:1.5}
 </style>
 </head>
@@ -160,7 +162,8 @@ input{width:100%;font-size:16px;padding:12px;border:1px solid #cfd6df;border-rad
   <div class="box thanks hidden" id="thanks">
     <div class="big">🤝</div>
     <h2 id="tyTitle">Thank you!</h2>
-    <p class="sub">Your details are saved. Now save my contact to your phone:</p>
+    <p class="state" id="saveState"></p>
+    <p class="sub">Now save my contact to your phone:</p>
     <a class="btn gold" href="pravin.vcf" download="CMA_Pravin_Mahadik.vcf">📇 Add to Contacts</a>
     <a class="btn wa" id="tWa" target="_blank" rel="noopener">💬 Say hi on WhatsApp</a>
     <a class="btn line" id="tIn" target="_blank" rel="noopener">in&nbsp; Connect on LinkedIn</a>
@@ -269,16 +272,18 @@ $('f').onsubmit = function(e){
   if (miss.length) { showErr('Please fill in: ' + miss.join(', ') + '.'); return; }
   if (!d.consent) { showErr('Please tick the consent box so I can store your details.'); return; }
   $('err').classList.add('hidden');
-  var b = $('go'); b.disabled = true; b.textContent = 'Saving…';
+  // Show the thank-you screen straight away; the details save in the background (can take ~20 s).
+  var first = d.name.split(/\s+/)[0];
+  $('formBox').classList.add('hidden'); $('thanks').classList.remove('hidden');
+  $('tyTitle').textContent = 'Thank you, ' + first + '!';
+  $('saveState').textContent = 'Saving your details…'; $('saveState').className = 'state';
+  window.scrollTo(0, $('thanks').offsetTop - 10);
   post({ action: 'lead', data: d }).then(function(res){
-    b.disabled = false; b.textContent = 'Submit & save my contact';
-    if (!res || !res.ok) { showErr((res && res.error) || 'Please try again.'); return; }
-    $('formBox').classList.add('hidden'); $('thanks').classList.remove('hidden');
-    $('tyTitle').textContent = 'Thank you' + (res.name ? ', ' + res.name : '') + '!';
-    window.scrollTo(0, $('thanks').offsetTop - 10);
-  }).catch(function(){
-    b.disabled = false; b.textContent = 'Submit & save my contact';
-    showErr('Network problem – please check your connection and try again.');
+    if (!res || !res.ok) throw (res && res.error) || 'Please try again.';
+    $('saveState').textContent = '✓ Your details are saved'; $('saveState').className = 'state ok';
+  }).catch(function(m){
+    $('thanks').classList.add('hidden'); $('formBox').classList.remove('hidden');
+    showErr(typeof m === 'string' ? m : 'Network problem – please check your connection and tap Submit again.');
   });
 };
 </script>
